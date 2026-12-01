@@ -30,17 +30,17 @@ It exits 0 either way; read the word. On Windows, `Get-NetTCPConnection -State L
 
 **From a clone of the GitHub repo:** skip the export. The clone is the release: `PAYLOAD` is `<SRC>/payload/`. (The public repo tags each release from 1.3.1 on, so the export below also works in a clone for 1.3.1 and later; you don't need it.)
 
-**Check:** `<SRC>/VERSION` reads `1.6.0`, and `git -C <SRC> status --short` prints nothing, so you install the release as published.
+**Check:** `<SRC>/VERSION` reads `1.6.1`, and `git -C <SRC> status --short` prints nothing, so you install the release as published.
 
 **On the maintainer's machine,** SRC is the maintainer's source folder. Export the release from it into your scratch:
 
 ```bash
-python <SRC>/tools/release.py export 1.6.0 <SCRATCH>/ticket-system-1.6.0
+python <SRC>/tools/release.py export 1.6.1 <SCRATCH>/ticket-system-1.6.1
 ```
 
-The export reads the release tag, `tickets-v1.6.0`, so it works only once that tag exists; before then it stops with `ERROR cannot read tickets-v1.6.0: ...`. (The maintainer's pre-release test exports a branch with `--ref <branch>`; an adopter never does.) Everything below copies from `<SCRATCH>/ticket-system-1.6.0/payload/` (call it `PAYLOAD`), never from SRC's working tree, which may be mid-change.
+The export reads the release tag, `tickets-v1.6.1`, so it works only once that tag exists; before then it stops with `ERROR cannot read tickets-v1.6.1: ...`. (The maintainer's pre-release test exports a branch with `--ref <branch>`; an adopter never does.) Everything below copies from `<SCRATCH>/ticket-system-1.6.1/payload/` (call it `PAYLOAD`), never from SRC's working tree, which may be mid-change.
 
-**Check:** the command prints `exported tickets-v1.6.0 to ...`, and `PAYLOAD/../VERSION` reads `1.6.0`.
+**Check:** the command prints `exported tickets-v1.6.1 to ...`, and `PAYLOAD/../VERSION` reads `1.6.1`.
 
 ## 3. Copy the files
 
@@ -143,7 +143,7 @@ The released `.claude/tickets/tags.json` is an example tag store; adapt it to yo
 - A name is unique: lowercase letters, digits and `_`, with at least one letter or `_`. An all-digit name would read as an id. A hyphen is not allowed: where an `owner_area` value has `-` (`re-docs`), the tag is written with `_` (`re_docs`).
 - A colour is `#rrggbb`, readable on both the dark and light themes.
 
-Change the store with `author.py`. It checks the store first and writes it whole, holding `.claude/tickets/tags.json.lock` while it works, so two writers take turns. A writer that waits 30 s refuses with an `ERROR` naming the lock file. If no `tickets.py` or `author.py` is running, one was killed while it held the lock: delete the file. Nothing deletes a lock automatically.
+Change the store with `author.py`. It checks the store first and writes it whole, holding `.claude/tickets/tags.json.lock` while it works, so two writers take turns. It is the store's one lock: from 1.6.1 every command that rewrites a ticket (`set`, `comment`, `goal`, `step`) holds it too, and reads never do. A writer that waits 30 s refuses with an `ERROR` naming the lock file, and nothing is written. If no `tickets.py` or `author.py` is running, one was killed while it held the lock: delete the file. Nothing deletes a lock automatically.
 
 ```bash
 python <CLI_DIR>/author.py tags
@@ -212,7 +212,7 @@ Then read the sect. 5a table: it lists your peers, or says "none".
 
    | Row | Your value |
    |---|---|
-   | Ticket system version | `1.6.0`, as shipped |
+   | Ticket system version | `1.6.1`, as shipped |
    | CLI | `python <CLI_DIR>/tickets.py` |
    | Store | `.claude/tickets/` and the note on what each file holds, as shipped |
    | Store, absolute (for replies to a peer) | `<REPO>\.claude\tickets\`, the absolute path |
@@ -240,7 +240,7 @@ Then read the sect. 5a table: it lists your peers, or says "none".
   - that status tracks the work;
   - starting the viewer as a background task;
   - a pointer to the skill and the rules doc.
-- **`.gitignore`**: add `build/`, or at least `build/tickets/` (the viewer's pid file and log, and from 1.5.0 the updater's work area, backups and staged files) and, with the hooks, `build/hooks/`. Add `__pycache__/` too, and `.claude/tickets/*.tmp`: the CLI writes a ticket to a `.tmp` name first, and a killed `new`, `set` or `import` can leave one behind; `tickets.py import --abort-interrupted` removes it once that process is gone. Add `.claude/tickets/tags.json.lock` as well: `author.py` holds that lock while it changes the tag store (step 6). And `.claude/scratch/`, your `SCRATCH` (body files, exports, the hooks self-test's folders).
+- **`.gitignore`**: add `build/`, or at least `build/tickets/` (the viewer's pid file and log, and from 1.5.0 the updater's work area, backups and staged files) and, with the hooks, `build/hooks/`. Add `__pycache__/` too, and `.claude/tickets/*.tmp`: the CLI writes a ticket to a `.tmp` name first, and a killed `new`, `set` or `import` can leave one behind; `tickets.py import --abort-interrupted` removes it once that process is gone. Add `.claude/tickets/tags.json.lock` as well: every command that rewrites a ticket or changes the tag store holds that lock while it works (step 6). And `.claude/scratch/`, your `SCRATCH` (body files, exports, the hooks self-test's folders).
 - **Line endings (`.gitattributes`).** The CLI writes tickets with LF, and the release's files are LF. Keep them so in your checkout: with `core.autocrlf=true`, the Git for Windows default, a branch switch or a merge checks the tool folder, the skill and the hooks out again with CRLF, and then `identify` still matches them but the bytes differ from the release. Add these lines to `REPO/.gitattributes`, with your `CLI_DIR` filled in:
 
   ```text
@@ -252,7 +252,7 @@ Then read the sect. 5a table: it lists your peers, or says "none".
   ```
 
   Keep the icons line after the `<CLI_DIR>/**` line: the later line wins, so the PNGs stay binary. The hooks line does no harm without the hooks.
-- **Match the file's line endings when you append** to an existing `.gitignore` or `.gitattributes`. If it uses CRLF, write your lines with CRLF, so the file doesn't end up mixed. `git ls-files --eol .gitignore .gitattributes` shows the working-tree ending in the `w/` column (`w/crlf` or `w/lf`).
+- **Match the file's line endings when you append** to an existing `.gitignore` or `.gitattributes`. If it uses CRLF, write your lines with CRLF, so the file doesn't end up mixed. `git ls-files --eol .gitignore .gitattributes` shows the working-tree ending in the `w/` column (`w/crlf` or `w/lf`); it lists only files git already tracks.
 - **Rules that ignore the files you just installed.** A `.gitignore` that ignores `*.md` (or `.claude/`) and whitelists what it wants leaves the rules doc and the skill untracked, with no warning. Run this from `REPO`, with your `CLI_DIR`:
 
   ```bash
@@ -274,6 +274,8 @@ Run from `REPO`:
 python <CLI_DIR>/tickets.py validate
 python <CLI_DIR>/tickets.py readme
 echo "Smoke test of the adopted ticket system." | python <CLI_DIR>/tickets.py new --summary "Ticket system adopted: smoke test" --severity low --owner <an area> --author pm --tags tooling --body-file -
+python <CLI_DIR>/tickets.py goal add <FIRST> "Adopt the ticket system" --step "Run the step 10 checks" --step "Commit the adoption"
+python <CLI_DIR>/tickets.py step done <FIRST> G1 S1
 python <CLI_DIR>/tickets.py set <FIRST> --status in_review
 python <CLI_DIR>/tickets.py validate
 python <CLI_DIR>/tickets.py list --active
@@ -289,6 +291,8 @@ python <CLI_DIR>/serve.py --stop
 - **First `validate`:** `OK: 0 tickets ...`.
 - **`readme`** (from 1.5.0): prints `wrote .claude/tickets/README.md`, the agents README: what changed for agents, per release, rewritten by every one-click update. Commit it with the rest.
 - **`new`:** reads the piped line as the body and prints `created <PREFIX>NNNN - ...`, with `FIRST` padded to four digits. This check files with `tickets.py new` on purpose: it tests the CLI, the only writer, which `author.py` writes through. Agents still file through `author.py new` (step 9), which takes the same flags and prints the same `created` line. If you set `tag_groups`, add to `--tags` a tag for each group whose `min` is above 0; `new` names any group it misses.
+- **`goal add`:** prints `updated <PREFIX>NNNN: added goal G1 with 2 step(s) (0 of 2 steps done, 0 of 1 goals done)`. It comes before `set`, because a move to `in_progress`, `in_review`, `user_review`, `verified` or `done` needs a goal and a step in every goal. Without it, `set` prints `ERROR status in_review needs the ticket's goals (it has none): ...` and writes nothing.
+- **`step done`:** prints `updated <PREFIX>NNNN: step G1 S1 is done (1 of 2 steps done, 0 of 1 goals done)`.
 - **`set`:** a bare number names the ticket; it prints `updated <PREFIX>NNNN (in_review low <area>)`.
 - **Second `validate`:** `OK: 1 tickets ...`.
 - **`list --active`:** shows the ticket as `in_review`, then `1 of 1 tickets`.
@@ -301,7 +305,7 @@ python <CLI_DIR>/serve.py --stop
 - **`--stop`:** prints `stopped the ticket viewer (pid N)`.
 - **The page:** start it again and open `http://127.0.0.1:<PORT>/`. It shows `<NAME> Tickets`, your icon and your ticket with an "In review" pill. A `#<PREFIX>NNNN` URL selects the ticket.
 
-**Leave the smoke-test ticket `in_review` for now.** `done` needs a commit link, and a fresh repo has no commit yet. After the adoption commit, close it with `python <CLI_DIR>/tickets.py set <id> --status done --link-commit <sha>`, with a line appended saying what verified it. Use the adoption commit's sha (`git rev-parse HEAD`, or the commit's short sha).
+**Leave the smoke-test ticket `in_review` for now.** `done` needs a commit link, and a fresh repo has no commit yet. It also needs every step done (1.6.1); S2 is still open. After the adoption commit, run `python <CLI_DIR>/tickets.py step done <id> G1 S2` and close the ticket with `python <CLI_DIR>/tickets.py set <id> --status done --link-commit <sha>`, with a line appended saying what verified it. Use the adoption commit's sha (`git rev-parse HEAD`, or the commit's short sha).
 
 Then start the viewer for the user as a session background task: `python <CLI_DIR>/serve.py --stop`, then `python -u <CLI_DIR>/serve.py --foreground`.
 
@@ -313,7 +317,7 @@ Then start the viewer for the user as a session background task: `python <CLI_DI
 
 **On the maintainer's machine,** send the `Ticket Master` session one message with:
 - your project name, `PREFIX`, `PORT` and `CLI_DIR`. Ticket Master runs `release.py identify` on your repo, which finds the tool through `tool_dir` or the two default folders, so it needs no `--cli-dir` from you;
-- the version you installed (`1.6.0`), and whether you installed the hooks;
+- the version you installed (`1.6.1`), and whether you installed the hooks;
 - the absolute path of your smoke-test ticket's JSON.
 
 Ticket Master adds you to the adopter table and announces future releases to you.

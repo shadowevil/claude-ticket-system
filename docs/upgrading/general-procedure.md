@@ -15,7 +15,7 @@ Read the release's `CHANGELOG.md` entry first. It says whether the release is ma
 
 **The tool folder, in every release (B43): copy everything except `icons/`.** Your three icons are baked per project (`adapted`), and the release's say `XY`, so never copy `icons/`. Each per-release note (`release-notes.md`) names the files that actually changed, and copying just those is the other stated option. If you copied the folder whole by mistake, re-bake (step 6): `make_icons.py` redraws your `icon_text` and, from 1.2.0, your `icon_color`, both from `config.json`.
 
-1. **File the upgrade.** Per the skill ("File on a peer project's board", step 6), file the release as a request on your board, and set it `in_progress`: on the maintainer's machine, the maintainer's announcement; elsewhere, the release you take from GitHub. The provenance line names `Ticket Master` either way, such as `Requested by Ticket Master (GitHub release <new>) on <YYYY-MM-DD>.`, because that is the name the optional hooks look for (the default of `config.json`'s `source_of_truth_session`). With the hooks installed, T2 then logs the copy as tied to it.
+1. **File the upgrade.** Per the skill ("File on a peer project's board", step 6), file the release as a request on your board, and set it `in_progress` (a copy on 1.6.1 or later needs its goals first: `tickets.py goal add <id> "<title>" --step "<title>"`, then the status): on the maintainer's machine, the maintainer's announcement; elsewhere, the release you take from GitHub. The provenance line names `Ticket Master` either way, such as `Requested by Ticket Master (GitHub release <new>) on <YYYY-MM-DD>.`, because that is the name the optional hooks look for (the default of `config.json`'s `source_of_truth_session`). With the hooks installed, T2 then logs the copy as tied to it.
    **Check:** `python <CLI_DIR>/tickets.py list --active` shows it `in_progress`.
 2. **Get the release.** With a clone, bring it to the new release (`git -C <SRC> pull`), and call `<SRC>/payload/` `PAYLOAD`. On the maintainer's machine (or in a clone, for 1.3.1 and later, if you prefer an export), export it:
    ```bash
@@ -87,4 +87,4 @@ Read the release's `CHANGELOG.md` entry first. It says whether the release is ma
     - the page shows your tickets under the same title as before;
     - run `identify` again: the new release's block shows every product file matching, the icons `adapted` (`yours: adapted per project, not compared`), and the skill `settings-only`.
 11. **Commit** in your repo, the way your project does.
-12. **Tell the maintainer** the version you now run, and close the upgrade ticket on that evidence. If a step failed, say which, and what you saw.
+12. **Tell the maintainer** the version you now run, and close the upgrade ticket on that evidence (from 1.6.1, `done` is refused until every step is done: `tickets.py step done <id> G1 S1`). If a step failed, say which, and what you saw.

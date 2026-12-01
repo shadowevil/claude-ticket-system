@@ -2,6 +2,25 @@
 
 Versions use x.y.z numbering (user rule, 2026-09-30): **minor** means the configuration or a JSON structure changed, **patch** is anything smaller such as UI updates and fixes, and **major** is kept for large progress, which is not defined yet. Each entry lists the items it ships, by their numbers (`B<n>`) in the maintainer's internal backlog, and its upgrade steps. The steps in full are in `docs/UPGRADING.md`.
 
+## [1.6.1] - 2026-11-30
+
+**Tickets in progress have goals, done tickets have no open steps, and concurrent writers lose nothing.** A **patch**: no configuration, ticket schema, `tags.json` or API JSON change.
+
+- **Goals are required from `in_progress` on (B76):** a move to `in_progress`, `in_review`, `user_review`, `verified` or `done` is refused unless the ticket has a goal and every goal has a step. `open`, `blocked` and `wont_do` need none. Only a status change is held to it: `validate`, `import`, comments, other edits and tickets already in those statuses are untouched. `tickets.py new` takes no goals, so it refuses those statuses; `author.py new --from-json` with goals may use them.
+- **`done` needs every step done (B79):** a move to `done` is refused while any step is not done; the refusal names the steps and prints the `step done` commands. `author.py draft|new --from-json` too; `import`, `validate` and tickets already done are exempt.
+- **Refusals print their commands in the order that works (B78),** ending with the `set`.
+- **No lost updates (B77):** every command that rewrites a ticket holds the store's lock (`.claude/tickets/tags.json.lock`, the same file as before) from reading the ticket to writing it, and so do `import`'s write and rollback and `--abort-interrupted`. A writer that waits 30 s fails with nothing written. A killed writer (or, rarely, a Ctrl+C) can leave the lock file: delete it once no `tickets.py` or `author.py` is running. The guarantee needs every writer of a store on 1.6.1, and on a store of 1000 tickets or more several writers at once may wait the full 30 s and have to run again. Make sure the lock file is git-ignored (release notes). The refusal now says `the ticket store is locked`. A script that calls `tickets.write_ticket` itself must hold `tickets.tag_store_lock()`.
+- **Percent complete on the list (B74):** a ticket with goals shows its percentage of steps done on its row; others are unchanged.
+- **Changed files:** `tickets.py`, `author.py`, `app.js`, `style.css`, `VERSION`, the skill and the rules doc (staged by the update for review).
+- **Upgrade:** from 1.5.x or later the viewer offers it as an update; the user clicks it.
+- **Ships:** B74, B75, B76, B77, B78, B79.
+
+Agents:
+- Before moving a ticket to `in_progress` (or any later status), give it goals with steps: `tickets.py goal add <ID> "<title>" --step "<title>" ...`. The move is refused without them.
+- Before moving a ticket to `done`, finish every step (`tickets.py step done`). The move is refused while one is open.
+- A write that fails with `the ticket store is locked` wrote nothing: run it again.
+- Run `git check-ignore .claude/tickets/tags.json.lock` once. If it prints nothing, add that path to `.gitignore`: a committed lock file blocks every writer.
+
 ## [1.6.0] - 2026-11-26
 
 **A ticket timeline: goals and steps, shown live in a Goals tab.** A **minor**: the ticket schema gains an optional `goals` field. Existing tickets validate unchanged.

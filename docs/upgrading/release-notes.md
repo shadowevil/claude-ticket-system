@@ -4,6 +4,19 @@
 
 *Part of the upgrade guide, `../UPGRADING.md`: read its opening first, for `SRC`, `REPO`, `SCRATCH` and `CLI_DIR`. A bare "sect. N" here is that guide's sect. N, and its index names the file. `ADOPTING.md` is `../ADOPTING.md`, an index too.*
 
+## 1.6.1 (2026-11-30)
+
+Goals required from `in_progress` on, every step done before `done`, no lost updates between writers, and a percentage on the list (`CHANGELOG.md` [1.6.1]). A patch: nothing in `config.json`, the schema or `tags.json` changes. From 1.5.x or later with `update_source` set, the viewer offers it as an update: the user clicks it (no agent applies it). Then:
+
+- **The tool folder:** `tickets.py`, `author.py`, `app.js`, `style.css` and `VERSION` changed since 1.6.0. Copying by hand, copy those, or everything in `PAYLOAD/src/tools/tickets/` except `icons/`.
+- **Check that the lock file is git-ignored:** `git check-ignore .claude/tickets/tags.json.lock` must print the path. If it prints nothing, add the path to `.gitignore`. Every ticket write now makes this file for a moment, and a committed one blocks every writer until it is deleted.
+- **Use one CLI per store:** a 1.6.0 copy writing to the same store doesn't take the lock, so it can still lose an update. Don't write tickets while the update runs.
+- **Large stores:** a writer reads every ticket while it holds the lock. With 1000 tickets or more, several writers at once may wait the full 30 s, above all just after a fresh checkout. A refused one wrote nothing: run it again.
+- **Tickets already in progress** need nothing until their status next changes; that move is refused until they have goals and steps.
+- **A script of yours that creates tickets** with `tickets.py new --status in_progress` (or later) is refused: create it open, add goals, then set the status; or use `author.py new --from-json` with goals. One that calls `tickets.write_ticket` directly must hold `tickets.tag_store_lock()`.
+- **The rules doc and skill** change; the update stages the merged rules doc in `build/tickets/staged/1.6.1/tickets.md` for review. The staged skill already has its `Ticket system version` row set to `1.6.1`; check it when you review.
+- **The viewer** restarts detached; restart a `--foreground` viewer.
+
 ## 1.6.0 (2026-11-26)
 
 Ticket timelines: goals and steps on a ticket, a Goals tab in the viewer (`CHANGELOG.md` [1.6.0]). A minor: the ticket schema gains the optional `goals` field; no data moves and existing tickets validate unchanged. From 1.5.x with `update_source` set, the viewer offers it as an update: the user clicks it (no agent applies it). Then:
